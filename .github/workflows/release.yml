@@ -41,15 +41,14 @@ jobs:
 
           ## Install (macOS)
 
-          Requires [Ollama](https://ollama.com) 0.40 or later. Extract the zip, then:
+          The quickest way is the one-line install in the [README](https://github.com/Enguerrand-Roques/textpolish#install). From this zip instead, with [Ollama](https://ollama.com) 0.40 or later installed:
 
           \`\`\`bash
-          ollama pull gemma4:e2b-it-qat   # one-time, 4.3 GB
           cd textpolish-${VERSION}
           bash setup.sh
           \`\`\`
 
-          \`setup.sh\` creates a Python venv, installs the dependencies and puts **TextPolish.app** on your Desktop. Windows (experimental): see the [README](https://github.com/Enguerrand-Roques/textpolish#readme).
+          \`setup.sh\` creates a Python venv, installs the dependencies and puts **TextPolish.app** on your Desktop. At first launch, a setup window downloads the model (3.3 GB, once) and asks for the Accessibility permission. Windows (experimental): see the [README](https://github.com/Enguerrand-Roques/textpolish#readme).
           EOF
 
       - name: Create GitHub Release
