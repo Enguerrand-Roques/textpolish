@@ -138,18 +138,30 @@ def check(text: str, lang: str) -> list[dict]:
         return []
 
 
+def _utf16_index(text: str) -> list[int]:
+    """Python index of each UTF-16 position in *text*. LanguageTool (Java)
+    counts an emoji as two characters where Python counts one."""
+    index = []
+    for i, c in enumerate(text):
+        index.extend([i] * (2 if ord(c) > 0xFFFF else 1))
+    index.append(len(text))
+    return index
+
+
 def safe_fixes(text: str, lang: str) -> list[tuple[int, int, str]]:
     """(offset, length, replacement) for the matches trusted to apply: a safe
     category and exactly one suggestion, which is a real replacement (some
     rules return a hint such as "(délicieuses)", meaning "check this")."""
     fixes = []
+    index = _utf16_index(text)
     for m in check(text, lang):
         replacements = m.get("replacements") or []
         category = m.get("rule", {}).get("category", {}).get("id")
         if category in SAFE_CATEGORIES[lang] and len(replacements) == 1:
             value = replacements[0]["value"]
             if not any(c in value for c in "()[]"):
-                fixes.append((m["offset"], m["length"], value))
+                start, end = index[m["offset"]], index[m["offset"] + m["length"]]
+                fixes.append((start, end - start, value))
     return fixes
 
 
