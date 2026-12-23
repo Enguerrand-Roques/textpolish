@@ -2,6 +2,20 @@
 
 All notable changes to TextPolish. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.3.1] — Unreleased
+
+### Added
+- **Open at Login** in the menu bar menu.
+
+### Fixed
+- A text with an emoji before a mistake fixed by LanguageTool came out
+  garbled ("🎉 quand au" → "🎉 qquant au"): its positions are now read the way
+  LanguageTool counts them.
+- Error messages (popup, model download, shortcut preferences) follow the
+  interface language instead of always being in English.
+- The setup window and the installer show the size of the fine-tuned model
+  (3.3 GB).
+
 ## [2.3.0] — 2026-11-11
 
 A model trained for TextPolish.
@@ -119,6 +133,8 @@ First release: menu bar app with a global shortcut (⌘⇧P), Casual, Pro and
 custom rewriting with local Ollama models (`gemma3:1b` and `gemma3:4b`),
 macOS and Windows.
 
+[2.3.1]: https://github.com/Enguerrand-Roques/textpolish/compare/v2.3.0...v2.3.1
+[2.3.0]: https://github.com/Enguerrand-Roques/textpolish/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/Enguerrand-Roques/textpolish/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Enguerrand-Roques/textpolish/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Enguerrand-Roques/textpolish/compare/v1.0.0...v2.0.0

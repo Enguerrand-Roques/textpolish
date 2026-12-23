@@ -41,6 +41,15 @@ class TestImprove:
         with _server(_match(8, 11, "CAT_GRAMMAIRE", "(délicieuses)")):
             assert languagetool.improve("étaient délicieuses", "fr") == ("étaient délicieuses", [])
 
+    def test_offsets_after_an_emoji_are_counted_like_java(self):
+        # LanguageTool counts UTF-16 units: each emoji is 2, "é" is 1.
+        text = "Été 🎉🎉 quand au budget, il y a peut de"
+        with _server(_match(9, 8, "CAT_HOMONYMES_PARONYMES", "quant au"),
+                     _match(33, 4, "CAT_HOMONYMES_PARONYMES", "peu")):
+            fixed, ranges = languagetool.improve(text, "fr")
+        assert fixed == "Été 🎉🎉 quant au budget, il y a peu de"
+        assert [fixed[a:b] for a, b in ranges] == ["quant au", "peu"]
+
     def test_server_down_leaves_the_text_alone(self):
         with patch("languagetool.requests.post", side_effect=requests.ConnectionError):
             assert languagetool.improve("I have ate", "en") == ("I have ate", [])

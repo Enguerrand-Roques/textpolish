@@ -4,6 +4,8 @@ integers mirror Quartz's public CGEventFlags constants; hotkey.py asserts
 this equality at import time so any drift fails loudly on macOS.
 """
 
+from i18n import t
+
 # macOS keycodes for a-z
 KEY_CODES: dict[str, int] = {
     'a': 0,  's': 1,  'd': 2,  'f': 3,  'h': 4,  'g': 5,  'z': 6,  'x': 7,
@@ -41,7 +43,7 @@ def parse_shortcut(shortcut: str) -> tuple[int, int]:
         elif part in KEY_CODES:
             keycode = KEY_CODES[part]
         else:
-            raise ValueError(f"Unrecognised key: {part!r}")
+            raise ValueError(t("err_key").format(key=part))
     if keycode is None:
-        raise ValueError(f"No main key found in shortcut: {shortcut!r}")
+        raise ValueError(t("err_no_key").format(shortcut=shortcut))
     return modifiers, keycode
