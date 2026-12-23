@@ -17,6 +17,7 @@ from config import (
     OLLAMA_KEEP_ALIVE,
 )
 from diff import keep_sentence_marks
+from i18n import t
 
 # Texts longer than this are rejected: the model context is sized from the
 # input (see _num_ctx_for), and very long inputs would be slow and risk
@@ -129,8 +130,7 @@ def polish_text(
 
     if len(text) > MAX_INPUT_CHARS:
         raise RuntimeError(
-            f"Text too long ({len(text)} characters, max {MAX_INPUT_CHARS}). "
-            "Select a shorter passage."
+            t("err_too_long").format(count=len(text), max=MAX_INPUT_CHARS)
         )
 
     if mode == "pro":
@@ -175,21 +175,13 @@ def polish_text(
         )
         response.raise_for_status()
     except requests.exceptions.ConnectionError:
-        raise RuntimeError(
-            "Cannot connect to Ollama. Make sure it is running: `ollama serve`"
-        )
+        raise RuntimeError(t("err_connection"))
     except requests.exceptions.Timeout:
-        raise RuntimeError(
-            f"Ollama request timed out after {OLLAMA_TIMEOUT}s. "
-            "Try a smaller model or increase OLLAMA_TIMEOUT in config.py."
-        )
+        raise RuntimeError(t("err_timeout").format(seconds=OLLAMA_TIMEOUT))
     except requests.exceptions.HTTPError as e:
         if e.response is not None and e.response.status_code == 404:
-            raise RuntimeError(
-                f"Model '{model}' not found. "
-                f"Install it with: `ollama pull {model}`"
-            )
-        raise RuntimeError(f"Ollama returned an error: {e}")
+            raise RuntimeError(t("err_model_missing").format(model=model))
+        raise RuntimeError(t("err_ollama").format(detail=e))
 
     if is_streaming:
         parts: list[str] = []
@@ -202,9 +194,9 @@ def polish_text(
                     try:
                         chunk = json.loads(raw_line)
                     except json.JSONDecodeError:
-                        raise RuntimeError("Ollama sent an unreadable response. Try again.")
+                        raise RuntimeError(t("err_unreadable"))
                     if chunk.get("error"):
-                        raise RuntimeError(f"Ollama error: {chunk['error']}")
+                        raise RuntimeError(t("err_ollama").format(detail=chunk["error"]))
                     token = chunk.get("response", "")
                     if token:
                         on_token(token)
@@ -213,12 +205,12 @@ def polish_text(
                         truncated = chunk.get("done_reason") == "length"
                         break
         except requests.RequestException:
-            raise RuntimeError("Lost the connection to Ollama while it was answering. Try again.")
+            raise RuntimeError(t("err_dropped"))
         result = "".join(parts).strip()
     else:
         data = response.json()
         if data.get("error"):
-            raise RuntimeError(f"Ollama error: {data['error']}")
+            raise RuntimeError(t("err_ollama").format(detail=data["error"]))
         result = data.get("response", "").strip()
         truncated = data.get("done_reason") == "length"
 
@@ -234,12 +226,9 @@ def polish_text(
         result = keep_sentence_marks(text, result)
 
     if truncated:
-        raise RuntimeError(
-            "The model ran out of context and the result is incomplete. "
-            "Select a shorter passage."
-        )
+        raise RuntimeError(t("err_truncated"))
     if not result:
-        raise RuntimeError("The model returned an empty response. Try again.")
+        raise RuntimeError(t("err_empty"))
 
     logging.debug("Response received — %d chars", len(result))
     return result

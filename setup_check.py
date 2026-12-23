@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 import requests
 
+import i18n
 from config import OLLAMA_BASE_URL, OLLAMA_MODEL, OLLAMA_MODEL_CASUAL, OLLAMA_MODEL_PRO
 
 MIN_OLLAMA = (0, 40)  # Gemma 4 needs Ollama 0.40 or later
@@ -110,8 +111,7 @@ def pull(model: str, on_progress: Callable[[Progress], None]) -> None:
     """Download *model* through Ollama, reporting progress. Ollama resumes a
     download that was interrupted, so calling it again continues it."""
     if free_space_gb() < MODEL_SPACE_GB:
-        raise PullError(f"Not enough disk space: {MODEL_SPACE_GB:.0f} GB free needed, "
-                        f"{free_space_gb():.1f} GB available.")
+        raise PullError(i18n.t("err_disk").format(needed=MODEL_SPACE_GB, free=free_space_gb()))
     layers: dict[str, tuple[int, int]] = {}  # digest -> (completed, total)
     progress = Progress()
     last_t, last_done = time.monotonic(), 0
@@ -141,6 +141,5 @@ def pull(model: str, on_progress: Callable[[Progress], None]) -> None:
                     return
                 on_progress(progress)
     except requests.RequestException as e:
-        raise PullError("The download stopped (network?). Try again: it resumes "
-                        "where it stopped.") from e
-    raise PullError("The download ended before it finished. Try again.")
+        raise PullError(i18n.t("err_pull_stopped")) from e
+    raise PullError(i18n.t("err_pull_ended"))
